@@ -1,0 +1,14 @@
+{
+  "name": "Sethuraman Studios Mobile",
+  "short_name": "Sethuraman",
+  "description": "Sethuraman Studios - mobile edition for iPad, plus the laptop remote.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    { "src": "icon.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

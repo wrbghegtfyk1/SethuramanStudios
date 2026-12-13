@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sethuraman">
+<meta name="theme-color" content="#0b0f17">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Sethuraman Studios Mobile</title>
+<style>
+  :root { --bg:#0b0f17; --panel:#141b27; --line:#263246; --text:#e4e9f1; --dim:#8a96a8; --gold:#ffc84a; --red:#ff7d7d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; min-height:100%; background:radial-gradient(1200px 600px at 50% -10%, #1b2740 0%, var(--bg) 60%); color:var(--text);
+    font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .screen { min-height:100vh; padding:calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
+  .center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; }
+  .logo { width:128px; height:128px; filter:drop-shadow(0 0 24px rgba(255,200,74,.25)); }
+  h1 { margin:0; font-size:34px; letter-spacing:3px; font-weight:800; }
+  .tag { color:var(--gold); letter-spacing:4px; font-size:13px; margin-top:-8px; }
+  .sub { color:var(--dim); max-width:520px; }
+  input[type=password], input[type=text] { width:min(340px, 90vw); padding:14px 16px; font-size:19px; text-align:center;
+    background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; outline:none; }
+  input:focus { border-color:var(--gold); }
+  button { font:inherit; border:0; border-radius:12px; padding:12px 20px; background:#26446b; color:#fff; cursor:pointer; }
+  button:active { transform:scale(.97); } button:disabled { opacity:.45; }
+  .ghost { background:transparent; border:1px solid var(--line); color:var(--dim); padding:8px 14px; }
+  .err { color:var(--red); min-height:1.4em; max-width:560px; }
+  header { display:flex; align-items:center; gap:12px; max-width:980px; margin:0 auto 18px; }
+  header img { width:46px; height:46px; } header .t { flex:1; } header b { display:block; font-size:19px; letter-spacing:1.5px; }
+  header span { color:var(--gold); font-size:12px; letter-spacing:3px; }
+  .grid { max-width:980px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; display:flex; flex-direction:column; gap:8px; text-align:left;
+    color:var(--text); cursor:pointer; min-height:150px; }
+  .tile:active { transform:scale(.985); }
+  .tile .ic { font-size:30px; } .tile b { font-size:19px; } .tile span { color:var(--dim); font-size:14px; }
+  .note { max-width:980px; margin:18px auto 0; color:var(--dim); font-size:14px; background:rgba(20,27,39,.6); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .note b { color:var(--text); }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:10; padding:18px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px; width:min(520px, 100%); display:flex; flex-direction:column; gap:12px; }
+  .box h2 { margin:0; font-size:22px; }
+  .stop { border-color:#7a3333; } .stop h2 { color:var(--red); }
+  .hidden { display:none !important; }
+  #busy { color:var(--gold); }
+</style>
+</head>
+<body>
+
+<div id="login" class="screen center">
+  <img class="logo" src="icon.png" alt="">
+  <h1>SETHURAMAN<br>STUDIOS</h1>
+  <div class="tag">MOBILE EDITION</div>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="unlock">Sign in</button>
+  <div id="err" class="err"></div>
+</div>
+
+<div id="home" class="screen hidden">
+  <header>
+    <img src="icon.png" alt="">
+    <div class="t"><b>SETHURAMAN STUDIOS</b><span>MOBILE EDITION</span></div>
+    <button class="ghost" id="lock">Lock</button>
+  </header>
+  <div class="grid">
+    <button class="tile" id="tNew"><div class="ic">&#10024;</div><b>New mobile game</b><span>Start a fresh mobile game here on the iPad, from the Sethuraman Studios mobile template.</span></button>
+    <button class="tile" id="tOpen"><div class="ic">&#128193;</div><b>Open the studio</b><span>Carry on with the mobile games you've already made on this iPad.</span></button>
+    <button class="tile" id="tBring"><div class="ic">&#128229;</div><b>Bring a game to the iPad</b><span>Pick a game .zip (from the laptop remote's "Send to iPad"). Big AAA games are blocked - they're too strong for the iPad.</span></button>
+    <button class="tile" id="tRemote"><div class="ic">&#128187;</div><b>Laptop remote</b><span>Control Sethuraman Studios on the laptop - for big games like THE DEATH APOCOLIPSE. The laptop must be on.</span></button>
+  </div>
+  <div class="note">
+    <b>What runs where:</b> the iPad edition makes <b>mobile games</b>. Big <b>AAA games</b> (Forward Plus graphics, like THE DEATH APOCOLIPSE) won't open on the iPad - use the <b>Laptop remote</b> for those.
+    Your iPad games are saved inside this app on the iPad. The first start downloads the editor (about 100 MB) - use Wi-Fi.
+  </div>
+  <input id="zipPick" type="file" accept=".zip,application/zip" class="hidden">
+</div>
+
+<div id="mBlocked" class="modal hidden">
+  <div class="box stop">
+    <h2>&#9940; Too strong for the iPad</h2>
+    <div id="blockedWhy"></div>
+    <div class="sub" style="font-size:14px">The iPad edition only opens mobile games. Work on this one with the laptop: open Sethuraman Studios there, or use the Laptop remote from here.</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap">
+      <button id="bToRemote">Open the Laptop remote</button>
+      <button class="ghost" id="bBlockedOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="mRemote" class="modal hidden">
+  <div class="box">
+    <h2>&#128187; Laptop remote</h2>
+    <div class="sub" style="font-size:14px">On the laptop: open Sethuraman Studios, open a game, and in the <b>Sethuraman Studios</b> panel tap <b>iPad remote: OFF</b> to switch it on. It shows an address like <b>192.168.1.23:8770</b> - type it here. The iPad and laptop must be on the same Wi-Fi.</div>
+    <input id="addr" type="text" placeholder="192.168.1.23:8770" autocapitalize="off" autocorrect="off" inputmode="url">
+    <div id="rerr" class="err"></div>
+    <div style="display:flex; gap:10px">
+      <button id="bGoRemote">Connect</button>
+      <button class="ghost" id="bRemoteCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="mBusy" class="modal hidden"><div class="box"><div id="busy">Working...</div></div></div>
+
+<script type="module">
+import { checkGameZip } from "./guard.js";
+const $ = (id) => document.getElementById(id);
+
+// Same password as Sethuraman Studios on the laptop. Only a salted hash is kept here.
+const PASS_SALT = "bb32ababf79d01c701a168117ed98e4d";
+const PASS_HASH = "0646b43f79aa407ef39966158ed4bc9505e009b8c175ba3970f87b2599258274";
+
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+function show(id) { for (const s of ["login", "home"]) $(s).classList.toggle("hidden", s !== id); }
+function modal(id, on) { $(id).classList.toggle("hidden", !on); }
+
+async function sha256(t) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+let tries = 0, lockedUntil = 0;
+async function unlock() {
+  $("err").textContent = "";
+  if (Date.now() < lockedUntil) { $("err").textContent = "Too many tries. Wait a minute."; return; }
+  const ok = (await sha256(PASS_SALT + $("pw").value)) === PASS_HASH;
+  $("pw").value = "";
+  if (!ok) { if (++tries >= 5) { tries = 0; lockedUntil = Date.now() + 60000; } $("err").textContent = "Wrong password."; return; }
+  ss.set("ss_ok", "1");
+  show("home");
+}
+
+// hand a project zip to the studio page (through the iPad's own storage - nothing leaves the iPad)
+function db() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("ss-mobile", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("handoff");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function handoff(bytes) {
+  const d = await db();
+  await new Promise((res, rej) => { const t = d.transaction("handoff", "readwrite"); t.objectStore("handoff").put(bytes, "zip"); t.oncomplete = res; t.onerror = () => rej(t.error); });
+}
+function openStudio() { location.href = "studio/index.html"; }
+
+$("tNew").onclick = async () => {
+  modal("mBusy", true); $("busy").textContent = "Getting the mobile template...";
+  try {
+    const r = await fetch("templates/mobile_starter.zip");
+    if (!r.ok) throw new Error("couldn't download the template");
+    await handoff(new Uint8Array(await r.arrayBuffer()));
+    openStudio();
+  } catch (e) { modal("mBusy", false); alert("Sorry - " + e.message + ". Check the Wi-Fi."); }
+};
+$("tOpen").onclick = openStudio;
+$("tBring").onclick = () => { $("zipPick").value = ""; $("zipPick").click(); };
+$("zipPick").onchange = async () => {
+  const f = $("zipPick").files[0];
+  if (!f) return;
+  modal("mBusy", true); $("busy").textContent = "Checking " + f.name + "...";
+  try {
+    const v = await checkGameZip(f);
+    if (!v.ok) { modal("mBusy", false); $("blockedWhy").textContent = v.reason; modal("mBlocked", true); return; }
+    $("busy").textContent = v.name + " fits on the iPad (" + v.mb + " MB). Opening the studio...";
+    await handoff(new Uint8Array(await f.arrayBuffer()));
+    openStudio();
+  } catch (e) { modal("mBusy", false); $("blockedWhy").textContent = e.message; modal("mBlocked", true); }
+};
+$("bBlockedOk").onclick = () => modal("mBlocked", false);
+$("bToRemote").onclick = () => { modal("mBlocked", false); openRemote(); };
+
+function openRemote() { $("addr").value = ls.get("ss_laptop") || ""; $("rerr").textContent = ""; modal("mRemote", true); }
+$("tRemote").onclick = openRemote;
+$("bRemoteCancel").onclick = () => modal("mRemote", false);
+$("bGoRemote").onclick = () => {
+  let a = $("addr").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!/^[\w.-]+(:\d+)?$/.test(a)) { $("rerr").textContent = "Type the address the laptop shows, like 192.168.1.23:8770"; return; }
+  if (!a.includes(":")) a += ":8770";
+  ls.set("ss_laptop", a);
+  location.href = "http://" + a + "/?home=" + encodeURIComponent(location.href.split("#")[0].split("?")[0]);
+};
+
+$("unlock").onclick = unlock;
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+$("lock").onclick = () => { ss.set("ss_ok", ""); show("login"); };
+
+try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+show(ss.get("ss_ok") === "1" ? "home" : "login");
+</script>
+</body>
+</html>
