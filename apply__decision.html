@@ -40,9 +40,19 @@ m.innerHTML = `<div class="big">${ok ? "✅" : "❌"}</div>
      You can change the message first.</p>
   <textarea id="t">${esc(body)}</textarea>
   <a class="btn ${ok ? "approve" : "decline"}" id="send" href="#">Send ${ok ? "approval" : "decline"} email</a>`;
+if (!email) {
+  // no email given: show the message so it can be told in person or copied into a chat
+  const b = document.getElementById("send");
+  b.textContent = "Copy message";
+  m.querySelector("p").innerHTML = `${esc(name)} didn't give an email, so tell them in person or copy this message to send another way.`;
+}
 document.getElementById("send").addEventListener("click", (e) => {
   e.preventDefault();
   const text = document.getElementById("t").value;
+  if (!email) {
+    navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copied!"; }, () => { document.getElementById("t").select(); });
+    return;
+  }
   location.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
 });
 </script>
