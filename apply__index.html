@@ -71,7 +71,7 @@
       <label><input type="radio" name="tester" value="No"><span>No thanks</span></label>
     </div>
 
-    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off">
+    <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off">
     <button id="go" type="submit">Submit form</button>
     <div class="err" id="err"></div>
     <p class="note">Applications usually get reviewed within 24 hours.</p>
@@ -86,8 +86,9 @@
 </main>
 
 <script>
-// Sends the form to the Sethuraman Studios inbox through FormSubmit (formsubmit.co), a free form-to-email service.
-const INBOX = "sethuramanj@icloud.com";
+// Sends the form to the Sethuraman Studios inbox (sethuramanj@icloud.com) through Web3Forms, a free form-to-email service.
+// The access key below is meant to be public: it can only send forms to that inbox.
+const ACCESS_KEY = "3d5e0a9a-db36-40d6-835f-b9880ffa6c08";
 const DECIDE = new URL("decision.html", location.href).href;
 
 const f = document.getElementById("f");
@@ -96,7 +97,7 @@ f.addEventListener("submit", async (e) => {
   const err = document.getElementById("err");
   err.style.display = "none";
   const d = Object.fromEntries(new FormData(f));
-  if (d._honey) return;                                   // a robot filled the hidden box
+  if (d.botcheck) return;                                  // a robot filled the hidden box
   const missing = [];
   if (!d.name || !d.name.trim()) missing.push("your name");
   const email = (d.email || "").trim();
@@ -111,17 +112,14 @@ f.addEventListener("submit", async (e) => {
   const btn = document.getElementById("go");
   btn.disabled = true; btn.textContent = "Sending…";
   try {
-    const r = await fetch("https://formsubmit.co/ajax/" + INBOX, {
+    const r = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
-        "_subject": "New Sethuraman Studios application: " + d.name.trim(),
-        "_template": "table",
-        "_captcha": "false",
-        ...(email ? {
-          "_replyto": email,
-          "_autoresponse": "Thanks for applying to Sethuraman Studios! Applications usually get reviewed within 24 hours - we'll email you with the answer.",
-        } : {}),
+        "access_key": ACCESS_KEY,
+        "subject": "New Sethuraman Studios application: " + d.name.trim(),
+        "from_name": "Sethuraman Studios Form Submission",
+        ...(email ? { "replyto": email } : {}),
         "Name": d.name.trim(),
         "Email": email || "(none given - tell them in person)",
         "Experience": d.experience.trim(),
@@ -133,7 +131,7 @@ f.addEventListener("submit", async (e) => {
       })
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || ("HTTP " + r.status));
+    if (!r.ok || !j.success) throw new Error(j.message || ("server said " + r.status));
     document.getElementById("who").textContent = d.name.trim();
     document.getElementById("later").innerHTML = email
       ? "You'll get an email at <b></b> when there's an answer."
