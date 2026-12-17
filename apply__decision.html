@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sethuraman Studios - application decision</title>
+<link rel="icon" href="../icon.png">
+<style>
+  body { margin:0; background:#0b0f17; color:#e8eef8; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; padding: 40px 16px; }
+  main { max-width: 560px; margin: 0 auto; background:#141b27; border:1px solid #263247; border-radius:18px; padding:26px; text-align:center; }
+  .big { font-size: 56px; }
+  h1 { font-size: 24px; margin: 8px 0; }
+  p { color:#93a3ba; }
+  a.btn { display:block; margin-top:22px; padding:15px; border-radius:14px; color:white; text-decoration:none; font-weight:700; }
+  .approve { background:#2fbf71; } .decline { background:#e0484f; }
+  textarea { width:100%; box-sizing:border-box; min-height:150px; margin-top:16px; background:#0e141f; color:#e8eef8; border:1px solid #263247; border-radius:12px; padding:12px; font: inherit; }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+// Opened from the Approve / Decline links in the application email.
+// It writes the reply for you and opens your email app to send it to the person who applied.
+const p = new URLSearchParams(location.search);
+const ok = p.get("d") === "approve";
+const name = (p.get("n") || "there").slice(0, 80);
+const email = (p.get("e") || "").slice(0, 120);
+const tester = p.get("t") === "Yes";
+const subject = ok ? "Welcome to Sethuraman Studios!" : "Your Sethuraman Studios application";
+const body = ok
+  ? `Hi ${name},\n\nGreat news - your application to join Sethuraman Studios has been APPROVED! Welcome to the team.` +
+    (tester ? `\n\nYou also asked to be a tester, so you'll get to try new games early and help us find bugs.` : "") +
+    `\n\nWe'll be in touch soon with what happens next.\n\nSethuraman Studios`
+  : `Hi ${name},\n\nThank you for applying to join Sethuraman Studios. We're sorry, but your application hasn't been accepted this time.\n\nYou're welcome to apply again in the future.\n\nSethuraman Studios`;
+const m = document.getElementById("m");
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+m.innerHTML = `<div class="big">${ok ? "✅" : "❌"}</div>
+  <h1>${ok ? "Approve" : "Decline"} ${esc(name)}</h1>
+  <p>Tap below to send ${esc(name)} ${ok ? "the good news" : "a kind \"not this time\""} at <b>${esc(email || "no email given")}</b>.
+     You can change the message first.</p>
+  <textarea id="t">${esc(body)}</textarea>
+  <a class="btn ${ok ? "approve" : "decline"}" id="send" href="#">Send ${ok ? "approval" : "decline"} email</a>`;
+document.getElementById("send").addEventListener("click", (e) => {
+  e.preventDefault();
+  const text = document.getElementById("t").value;
+  location.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+});
+</script>
+</body>
+</html>

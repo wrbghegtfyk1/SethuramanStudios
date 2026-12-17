@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sethuraman Studios Form Submission</title>
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SS Apply">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon.png">
+<style>
+  :root { --bg:#0b0f17; --card:#141b27; --line:#263247; --text:#e8eef8; --muted:#93a3ba; --blue:#3d8bff; --green:#2fbf71; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(1200px 600px at 50% -200px, #1b2a45, var(--bg)); color:var(--text);
+         font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; min-height:100vh; padding: env(safe-area-inset-top) 16px 40px; }
+  main { max-width: 620px; margin: 0 auto; }
+  header { text-align:center; padding: 34px 0 18px; }
+  header img { width:76px; height:76px; border-radius:18px; box-shadow:0 8px 30px #0008; }
+  h1 { font-size: 26px; margin: 14px 0 4px; }
+  header p { color: var(--muted); margin: 0; }
+  form, .done { background: var(--card); border:1px solid var(--line); border-radius: 18px; padding: 22px; }
+  label { display:block; font-weight:600; margin: 18px 0 6px; }
+  label:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-weight: 400; font-size: 14px; }
+  input[type=text], input[type=email], textarea, select {
+    width:100%; background:#0e141f; color:var(--text); border:1px solid var(--line); border-radius:12px;
+    padding: 12px 14px; font: inherit; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: var(--blue); }
+  textarea { min-height: 120px; resize: vertical; }
+  .choice { display:flex; gap:10px; }
+  .choice label { flex:1; margin:0; font-weight:500; background:#0e141f; border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; text-align:center; }
+  .choice input { display:none; }
+  .choice input:checked + span { color: var(--blue); }
+  .choice label:has(input:checked) { border-color: var(--blue); background:#12213a; }
+  button { width:100%; margin-top: 24px; padding: 15px; border:0; border-radius: 14px; background: var(--blue); color:white;
+           font: 700 17px/1 inherit; cursor:pointer; }
+  button:disabled { opacity: .6; }
+  .note { text-align:center; color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .err { color:#ff7b7b; margin-top: 12px; text-align:center; display:none; }
+  .done { text-align:center; display:none; }
+  .done .tick { font-size: 54px; }
+  .hp { position:absolute; left:-5000px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../icon.png" alt="">
+    <h1>Join Sethuraman Studios</h1>
+    <p>Tell us why you should be part of the team.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <label for="name">Your name</label>
+    <input id="name" name="name" type="text" autocomplete="name" required maxlength="80">
+
+    <label for="email">Your email <span class="hint">(so we can tell you if you're in)</span></label>
+    <input id="email" name="email" type="email" autocomplete="email" required maxlength="120">
+
+    <label for="experience">Your experience <span class="hint">(games, coding, art, music, testing… anything)</span></label>
+    <textarea id="experience" name="experience" required maxlength="3000"></textarea>
+
+    <label for="why">Why should you be part of Sethuraman Studios?</label>
+    <textarea id="why" name="why" required maxlength="3000"></textarea>
+
+    <label>Do you want to be a tester? <span class="hint">(try new games early and report bugs)</span></label>
+    <div class="choice">
+      <label><input type="radio" name="tester" value="Yes" required><span>Yes please</span></label>
+      <label><input type="radio" name="tester" value="No"><span>No thanks</span></label>
+    </div>
+
+    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off">
+    <button id="go" type="submit">Submit form</button>
+    <div class="err" id="err"></div>
+    <p class="note">Applications usually get reviewed within 24 hours.</p>
+  </form>
+
+  <div class="done" id="done">
+    <div class="tick">✅</div>
+    <h2>Application sent!</h2>
+    <p>Thanks, <b id="who"></b>. Applications usually get reviewed within <b>24 hours</b>.<br>
+       You'll get an email at <b id="mail"></b> when there's an answer.</p>
+  </div>
+</main>
+
+<script>
+// Sends the form to the Sethuraman Studios inbox through FormSubmit (formsubmit.co), a free form-to-email service.
+const INBOX = "sethuramanj@icloud.com";
+const DECIDE = new URL("decision.html", location.href).href;
+
+const f = document.getElementById("f");
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = document.getElementById("err");
+  err.style.display = "none";
+  const d = Object.fromEntries(new FormData(f));
+  if (d._honey) return;                                   // a robot filled the hidden box
+  const missing = [];
+  if (!d.name || !d.name.trim()) missing.push("your name");
+  if (!d.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) missing.push("a real email");
+  if (!d.experience || !d.experience.trim()) missing.push("your experience");
+  if (!d.why || !d.why.trim()) missing.push("why you should join");
+  if (!d.tester) missing.push("whether you want to be a tester");
+  if (missing.length) { err.textContent = "Please add " + missing.join(", ") + "."; err.style.display = "block"; return; }
+
+  const q = (choice) => DECIDE + "?d=" + choice + "&n=" + encodeURIComponent(d.name.trim()) +
+                        "&e=" + encodeURIComponent(d.email.trim()) + "&t=" + encodeURIComponent(d.tester);
+  const btn = document.getElementById("go");
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/" + INBOX, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        "_subject": "New Sethuraman Studios application: " + d.name.trim(),
+        "_template": "table",
+        "_captcha": "false",
+        "_replyto": d.email.trim(),
+        "_autoresponse": "Thanks for applying to Sethuraman Studios! Applications usually get reviewed within 24 hours - we'll email you with the answer.",
+        "Name": d.name.trim(),
+        "Email": d.email.trim(),
+        "Experience": d.experience.trim(),
+        "Why they should join": d.why.trim(),
+        "Wants to be a tester": d.tester,
+        "✅ APPROVE (tap this link)": q("approve"),
+        "❌ DECLINE (tap this link)": q("decline"),
+        "Sent": new Date().toLocaleString("en-GB")
+      })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || ("HTTP " + r.status));
+    document.getElementById("who").textContent = d.name.trim();
+    document.getElementById("mail").textContent = d.email.trim();
+    f.style.display = "none";
+    document.getElementById("done").style.display = "block";
+    window.scrollTo(0, 0);
+  } catch (ex) {
+    err.textContent = "Sorry, it didn't send (" + ex.message + "). Check your internet and try again.";
+    err.style.display = "block";
+    btn.disabled = false; btn.textContent = "Submit form";
+  }
+});
+</script>
+</body>
+</html>
