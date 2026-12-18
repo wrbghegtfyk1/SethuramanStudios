@@ -56,6 +56,13 @@
   <div class="tag">MOBILE EDITION</div>
   <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
   <button id="unlock">Sign in</button>
+  <div id="authBox" class="center hidden" style="gap:12px">
+    <div class="sub" id="authMsg">Open the <b>Control App</b> and type the 6-digit code.</div>
+    <input id="skey" type="text" class="hidden" placeholder="Setup key" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+    <input id="acode" type="text" inputmode="numeric" maxlength="7" placeholder="6-digit code" autocomplete="one-time-code">
+    <button id="aok">Continue</button>
+    <button class="ghost" id="aback">Back</button>
+  </div>
   <div id="err" class="err"></div>
 </div>
 
@@ -112,6 +119,8 @@ const $ = (id) => document.getElementById(id);
 // Same password as Sethuraman Studios on the laptop. Only a salted hash is kept here.
 const PASS_SALT = "bb32ababf79d01c701a168117ed98e4d";
 const PASS_HASH = "0646b43f79aa407ef39966158ed4bc9505e009b8c175ba3970f87b2599258274";
+// After the password, a code from the Sethuraman Studios Control App (changes every 30 seconds).
+const NEED_CONTROL_CODE = true;
 
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -130,9 +139,67 @@ async function unlock() {
   const ok = (await sha256(PASS_SALT + $("pw").value)) === PASS_HASH;
   $("pw").value = "";
   if (!ok) { if (++tries >= 5) { tries = 0; lockedUntil = Date.now() + 60000; } $("err").textContent = "Wrong password."; return; }
+  if (!NEED_CONTROL_CODE) { ss.set("ss_ok", "1"); show("home"); return; }
+  showAuth(true);
+}
+
+// ---- step 2: the Control App code
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32decode(t) {
+  t = t.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = 0, val = 0; const out = [];
+  for (const ch of t) { val = (val << 5) | B32.indexOf(ch); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  return new Uint8Array(out);
+}
+async function totp(secret, step) {
+  const key = await crypto.subtle.importKey("raw", b32decode(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const msg = new Uint8Array(8); let x = step;
+  for (let i = 7; i >= 0; i--) { msg[i] = x & 255; x = Math.floor(x / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1000000).padStart(6, "0");
+}
+let passed = false, codeTries = 0;
+function showAuth(on) {
+  passed = on;
+  for (const id of ["pw", "unlock"]) $(id).classList.toggle("hidden", on);
+  $("authBox").classList.toggle("hidden", !on);
+  $("err").textContent = "";
+  const fresh = !ls.get("ss_totp");
+  $("skey").classList.toggle("hidden", !fresh);
+  $("authMsg").innerHTML = fresh
+    ? "This device isn't set up yet. In the <b>Control App</b> tap <b>Show setup key</b>, type it here, then type the 6-digit code it shows."
+    : "Open the <b>Control App</b> and type the 6-digit code.";
+  $("acode").value = ""; $("skey").value = "";
+  if (on) (fresh ? $("skey") : $("acode")).focus(); else $("pw").focus();
+}
+async function checkAuth() {
+  if (!passed) return;
+  $("err").textContent = "";
+  const fresh = !ls.get("ss_totp");
+  const secret = fresh ? $("skey").value.toUpperCase().replace(/[^A-Z2-7]/g, "") : ls.get("ss_totp");
+  const code = $("acode").value.replace(/\D/g, "");
+  if (fresh && secret.length !== 32) { $("err").textContent = "The setup key is 32 letters and numbers - check you typed it all."; return; }
+  if (code.length !== 6) { $("err").textContent = "Type the 6-digit code from the Control App."; return; }
+  const step = Math.floor(Date.now() / 30000);
+  let good = false;
+  for (const d of [-1, 0, 1]) if ((await totp(secret, step + d)) === code) good = true;
+  $("acode").value = "";
+  if (!good) {
+    if (++codeTries >= 5) { codeTries = 0; showAuth(false); $("err").textContent = "Too many wrong codes. Enter your password again."; return; }
+    $("err").textContent = fresh ? "That code doesn't match that setup key. Check both." : "That code isn't right. Use the newest one in the Control App.";
+    return;
+  }
+  codeTries = 0;
+  if (fresh) ls.set("ss_totp", secret);
+  passed = false;
   ss.set("ss_ok", "1");
+  showAuth(false);
   show("home");
 }
+$("aok").onclick = checkAuth;
+$("acode").addEventListener("keydown", (e) => { if (e.key === "Enter") checkAuth(); });
+$("aback").onclick = () => showAuth(false);
 
 // hand a project zip to the studio page (through the iPad's own storage - nothing leaves the iPad)
 function db() {
@@ -187,7 +254,7 @@ $("bGoRemote").onclick = () => {
 
 $("unlock").onclick = unlock;
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
-$("lock").onclick = () => { ss.set("ss_ok", ""); show("login"); };
+$("lock").onclick = () => { ss.set("ss_ok", ""); showAuth(false); show("login"); };
 
 try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
 show(ss.get("ss_ok") === "1" ? "home" : "login");

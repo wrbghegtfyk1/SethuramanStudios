@@ -10,6 +10,10 @@ mkdir -p _site/apply
 cp apply__index.html _site/apply/index.html
 cp apply__decision.html _site/apply/decision.html
 cp apply__manifest.json _site/apply/manifest.json
+# the Control App (control/): sign-in codes and people, locked with Face ID
+mkdir -p _site/control
+cp control__index.html _site/control/index.html
+cp control__manifest.json _site/control/manifest.json
 python3 -c "from PIL import Image; Image.open('icon.png').convert('RGBA').resize((180,180)).save('_site/apple-touch-icon.png')"
 # the official Godot 4.7.2 web editor, checked against its known fingerprint
 curl -fsSL -o editor.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_web_editor.zip

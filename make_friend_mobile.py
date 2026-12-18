@@ -18,6 +18,8 @@ s = open("index.html", encoding="utf-8").read()
 s = must(s, 'const PASS_SALT = "bb32ababf79d01c701a168117ed98e4d";', 'const PASS_SALT = "%s";' % FRIEND_SALT)
 s = must(s, 'const PASS_HASH = "0646b43f79aa407ef39966158ed4bc9505e009b8c175ba3970f87b2599258274";', 'const PASS_HASH = "%s";' % FRIEND_HASH)
 s = must(s, "// Same password as Sethuraman Studios on the laptop.", "// The friend edition's own password.")
+# friends don't use the owner's Control App codes
+s = must(s, "const NEED_CONTROL_CODE = true;", "const NEED_CONTROL_CODE = false;")
 # own sign-in key, so the friend sign-in never opens the owner's studio
 s = s.replace('"ss_ok"', '"ssf_ok"')
 if '"ss_ok"' in s or s.count('"ssf_ok"') < 3:

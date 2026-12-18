@@ -1,0 +1,14 @@
+{
+  "name": "Sethuraman Studios Control",
+  "short_name": "SS Control",
+  "description": "Sign-in codes and people for Sethuraman Studios. Locked with Face ID.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "icons": [
+    { "src": "../icon.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

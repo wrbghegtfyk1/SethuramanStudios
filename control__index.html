@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SS Control">
+<meta name="theme-color" content="#07090f">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Sethuraman Studios Control</title>
+<style>
+  :root { --bg:#07090f; --panel:#121826; --line:#243048; --text:#e6ebf3; --dim:#8b97aa; --blue:#4a96ff; --pale:#8cc3ff; --red:#ff7d7d; --green:#6fe0a0; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; min-height:100%; background:radial-gradient(1100px 600px at 50% -10%, #142344 0%, var(--bg) 62%); color:var(--text);
+    font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .screen { min-height:100vh; padding:calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom)); }
+  .center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; }
+  .logo { width:110px; height:110px; filter:drop-shadow(0 0 26px rgba(74,150,255,.35)); }
+  h1 { margin:0; font-size:30px; letter-spacing:3px; font-weight:800; }
+  .tag { color:var(--pale); letter-spacing:5px; font-size:13px; margin-top:-8px; }
+  .sub { color:var(--dim); max-width:480px; }
+  button { font:inherit; border:0; border-radius:14px; padding:13px 22px; background:#24477a; color:#fff; cursor:pointer; }
+  button:active { transform:scale(.97); } button:disabled { opacity:.45; }
+  .big { font-size:19px; padding:16px 28px; }
+  .ghost { background:transparent; border:1px solid var(--line); color:var(--dim); padding:9px 14px; }
+  .danger { background:#5c2323; }
+  .err { color:var(--red); min-height:1.4em; max-width:480px; }
+  input, select { width:100%; padding:12px 14px; font-size:17px; background:#0d121d; color:var(--text); border:1px solid var(--line); border-radius:12px; outline:none; }
+  input:focus, select:focus { border-color:var(--blue); }
+  header { display:flex; align-items:center; gap:12px; max-width:620px; margin:0 auto 16px; }
+  header img { width:42px; height:42px; } header .t { flex:1; } header b { display:block; font-size:17px; letter-spacing:1.5px; }
+  header span { color:var(--pale); font-size:11px; letter-spacing:3px; }
+  .card { max-width:620px; margin:0 auto 14px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .code { font:800 54px/1.1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing:10px; text-align:center; margin:10px 0 6px; color:var(--pale); cursor:pointer; user-select:all; }
+  .bar { height:6px; background:#0d121d; border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--blue); transition:width .25s linear; }
+  .bar.low i { background:#ff9a5a; }
+  .key { font:700 20px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing:2px; text-align:center; word-spacing:8px; background:#0d121d; border-radius:12px; padding:12px; user-select:all; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1; }
+  .person { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .person:first-child { border-top:0; }
+  .person .av { width:40px; height:40px; border-radius:50%; background:#1f3354; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--pale); flex:none; }
+  .person .who { flex:1; min-width:0; } .person .who b { display:block; } .person .who span { color:var(--dim); font-size:13px; }
+  .person button { flex:none; }
+  .small { font-size:13px; color:var(--dim); }
+  .ok { color:var(--green); }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; z-index:10; padding:18px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:22px; width:min(480px, 100%); display:flex; flex-direction:column; gap:12px; }
+  .box h2 { margin:0; font-size:20px; }
+  .hidden { display:none !important; }
+  .face { font-size:46px; }
+</style>
+</head>
+<body>
+
+<!-- first time: set up Face ID -->
+<div id="sSetup" class="screen center hidden">
+  <img class="logo" src="../icon.png" alt="">
+  <h1>SETHURAMAN<br>STUDIOS</h1>
+  <div class="tag">CONTROL APP</div>
+  <div class="sub">This app makes the codes that let you into Sethuraman Studios, and keeps your list of people. It's locked with Face ID.</div>
+  <div class="sub small">On iPhone or iPad: first tap Share &rarr; <b>Add to Home Screen</b>, then open it from there and set up.</div>
+  <button class="big" id="bSetup">&#128100; Set up Face ID</button>
+  <div id="eSetup" class="err"></div>
+</div>
+
+<!-- locked -->
+<div id="sLock" class="screen center hidden">
+  <img class="logo" src="../icon.png" alt="">
+  <h1>SETHURAMAN<br>STUDIOS</h1>
+  <div class="tag">CONTROL APP</div>
+  <button class="big" id="bUnlock">&#128100; Unlock with Face ID</button>
+  <div id="eLock" class="err"></div>
+</div>
+
+<!-- the app -->
+<div id="sApp" class="screen hidden">
+  <header>
+    <img src="../icon.png" alt="">
+    <div class="t"><b>SETHURAMAN STUDIOS</b><span>CONTROL APP</span></div>
+    <button class="ghost" id="bLock">&#128274; Lock</button>
+  </header>
+
+  <div class="card">
+    <h2>Your sign-in code</h2>
+    <div class="small">Type this when Sethuraman Studios asks for the Control App code. A new one comes every 30 seconds.</div>
+    <div class="code" id="code" title="Tap to copy">------</div>
+    <div class="bar" id="bar"><i id="barFill" style="width:100%"></i></div>
+    <div class="small" id="left" style="text-align:center;margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2>&#128101; People using Sethuraman Studios</h2>
+    <div id="people"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="bAdd">+ Add a person</button>
+    </div>
+    <div class="small" style="margin-top:10px">This is your list of who you've given Sethuraman Studios to. Removing someone takes them off your list &mdash; it doesn't lock them out yet.</div>
+  </div>
+
+  <div class="card">
+    <h2>&#128273; Setting up a device</h2>
+    <div class="small">The first time you sign in on the laptop, or in the mobile studio on a new iPad or phone, it asks for your <b>setup key</b>. Keep it secret &mdash; it's what makes your codes.</div>
+    <div class="row" style="margin-top:12px">
+      <button id="bShowKey">Show setup key</button>
+      <button id="bThisDevice">Set up the mobile studio on this device</button>
+    </div>
+    <div id="keyBox" class="hidden" style="margin-top:12px">
+      <div class="key" id="keyText"></div>
+      <div class="row" style="margin-top:10px"><button class="ghost" id="bCopyKey">Copy</button><button class="ghost" id="bHideKey">Hide</button></div>
+    </div>
+    <div id="devMsg" class="small ok" style="margin-top:8px"></div>
+    <div style="margin-top:14px"><button class="ghost danger" id="bNewKey" style="color:#fff">Make a new setup key</button></div>
+  </div>
+  <div class="small" style="text-align:center">Locks itself whenever you leave the app.</div>
+</div>
+
+<!-- add a person -->
+<div id="mAdd" class="modal hidden">
+  <div class="box">
+    <h2>Add a person</h2>
+    <input id="pName" type="text" placeholder="Their name" maxlength="40" autocomplete="off">
+    <select id="pUses">
+      <option value="Windows">Windows computer</option>
+      <option value="Phone / iPad">Phone / iPad</option>
+      <option value="Windows + phone / iPad">Both</option>
+    </select>
+    <input id="pNote" type="text" placeholder="Note (optional) - e.g. tester" maxlength="80" autocomplete="off">
+    <div id="eAdd" class="err"></div>
+    <div class="row"><button id="bAddOk">Add</button><button class="ghost" id="bAddCancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- confirm -->
+<div id="mAsk" class="modal hidden">
+  <div class="box">
+    <h2 id="askT"></h2>
+    <div class="sub" id="askB"></div>
+    <div class="row"><button class="danger" id="askYes"></button><button class="ghost" id="askNo">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const PRF_SALT = enc.encode("Sethuraman Studios Control vault v1");
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+             set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+             del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+
+// ---------------------------------------------------------------- little helpers
+const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32encode(u8) {
+  let bits = 0, val = 0, out = "";
+  for (const b of u8) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out;
+}
+function b32decode(s) {
+  s = s.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = 0, val = 0; const out = [];
+  for (const ch of s) { val = (val << 5) | B32.indexOf(ch); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  return new Uint8Array(out);
+}
+async function totp(secretB32, step) {
+  const key = await crypto.subtle.importKey("raw", b32decode(secretB32), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const msg = new Uint8Array(8); let x = step;
+  for (let i = 7; i >= 0; i--) { msg[i] = x & 255; x = Math.floor(x / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const o = h[19] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1000000).padStart(6, "0");
+}
+function show(id) { for (const s of ["sSetup", "sLock", "sApp"]) $(s).classList.toggle("hidden", s !== id); }
+function modal(id, on) { $(id).classList.toggle("hidden", !on); }
+
+// ---------------------------------------------------------------- the vault (setup key + people), locked by Face ID
+// With Face ID passkeys that support it (iPhone/iPad on iOS 18 or newer), the vault is encrypted with a key that
+// only Face ID can release. Otherwise it's kept on this device and Face ID is the door in front of it.
+let vault = null, vkey = null;
+async function aesKeyFromPrf(prfBytes) {
+  const base = await crypto.subtle.importKey("raw", prfBytes, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: PRF_SALT, info: enc.encode("vault") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+function idb() {
+  return new Promise((res, rej) => { const r = indexedDB.open("ss-control", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idbGet(k) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction("k").objectStore("k").get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); }
+async function idbPut(k, v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction("k", "readwrite"); t.objectStore("k").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function deviceKey() {
+  let k = await idbGet("vaultKey");
+  if (!k) { k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); await idbPut("vaultKey", k); }
+  return k;
+}
+async function saveVault() {
+  const iv = rnd(12);
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vkey, enc.encode(JSON.stringify(vault)));
+  const meta = JSON.parse(LS.get("ssc_meta"));
+  meta.iv = b64(iv); meta.data = b64(data);
+  if (!LS.set("ssc_meta", JSON.stringify(meta))) throw new Error("couldn't save on this device");
+}
+async function openVault(meta) {
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(meta.iv) }, vkey, unb64(meta.data));
+  vault = JSON.parse(new TextDecoder().decode(plain));
+}
+
+// ---------------------------------------------------------------- Face ID (a passkey that needs Face ID / Touch ID every time)
+function uvFlag(authData) { return (new Uint8Array(authData)[32] & 4) !== 0; }   // "user verified" - Face ID really happened
+async function faceId(credId) {
+  const a = await navigator.credentials.get({ publicKey: {
+    challenge: rnd(32), timeout: 60000, userVerification: "required", rpId: location.hostname,
+    allowCredentials: [{ type: "public-key", id: unb64(credId) }],
+    extensions: { prf: { eval: { first: PRF_SALT } } } } });
+  if (!a || !uvFlag(a.response.authenticatorData)) throw new Error("Face ID didn't confirm it was you.");
+  const r = a.getClientExtensionResults && a.getClientExtensionResults();
+  return r && r.prf && r.prf.results && r.prf.results.first ? new Uint8Array(r.prf.results.first) : null;
+}
+function niceErr(e) {
+  if (e && e.name === "NotAllowedError") return "Face ID was cancelled or didn't match. Try again.";
+  if (e && e.name === "NotSupportedError") return "This browser can't use Face ID here. On iPhone/iPad open it in Safari (Add to Home Screen).";
+  return (e && e.message) || String(e);
+}
+
+$("bSetup").onclick = async () => {
+  $("eSetup").textContent = "";
+  if (!window.PublicKeyCredential) { $("eSetup").textContent = "This browser can't use Face ID. On iPhone/iPad use Safari."; return; }
+  $("bSetup").disabled = true;
+  try {
+    const c = await navigator.credentials.create({ publicKey: {
+      rp: { name: "Sethuraman Studios Control", id: location.hostname },
+      user: { id: rnd(16), name: "Sethuraman Studios owner", displayName: "Sethuraman Studios owner" },
+      challenge: rnd(32), timeout: 60000,
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" },
+      extensions: { prf: { eval: { first: PRF_SALT } } } } });
+    if (!LS.set("ssc_meta", JSON.stringify({ v: 1, credId: b64(c.rawId) }))) throw new Error("This device won't let the app save. In Safari, turn off Private Browsing.");
+    show("sLock");
+    $("eLock").innerHTML = '<span class="ok">Face ID is set up. Tap Unlock to finish.</span>';
+  } catch (e) { $("eSetup").textContent = niceErr(e); LS.del("ssc_meta"); }
+  $("bSetup").disabled = false;
+};
+
+let unlocking = false;
+async function unlock() {
+  if (unlocking) return; unlocking = true;
+  $("eLock").textContent = "";
+  try {
+    const meta = JSON.parse(LS.get("ssc_meta"));
+    const prf = await faceId(meta.credId);
+    if (!meta.data) {
+      // first unlock: make the vault, locked with Face ID's own key when this device offers one
+      meta.mode = prf ? "faceid-key" : "device";
+      LS.set("ssc_meta", JSON.stringify(meta));
+      vkey = prf ? await aesKeyFromPrf(prf) : await deviceKey();
+      vault = { secret: b32encode(rnd(20)), people: [], made: Date.now() };
+      await saveVault();
+      openApp();
+      unlocking = false;
+      return;
+    }
+    if (meta.mode === "faceid-key") {
+      if (!prf) throw new Error("Face ID didn't give the key back. Try again.");
+      vkey = await aesKeyFromPrf(prf);
+    } else vkey = await deviceKey();
+    await openVault(meta);
+    openApp();
+  } catch (e) { $("eLock").textContent = niceErr(e); }
+  unlocking = false;
+}
+$("bUnlock").onclick = unlock;
+
+function lock() {
+  vault = null; vkey = null;
+  clearInterval(timer);
+  $("code").textContent = "------"; $("keyBox").classList.add("hidden"); $("keyText").textContent = ""; $("devMsg").textContent = "";
+  for (const m of ["mAdd", "mAsk"]) modal(m, false);
+  show(LS.get("ssc_meta") ? "sLock" : "sSetup");
+}
+$("bLock").onclick = lock;
+document.addEventListener("visibilitychange", () => { if (document.hidden && vault) lock(); });
+
+// ---------------------------------------------------------------- the code
+let timer = 0;
+async function tick() {
+  if (!vault) return;
+  const now = Date.now() / 1000, step = Math.floor(now / 30), left = 30 - (now % 30);
+  const c = await totp(vault.secret, step);
+  $("code").textContent = c.slice(0, 3) + " " + c.slice(3);
+  $("barFill").style.width = (left / 30 * 100) + "%";
+  $("bar").classList.toggle("low", left < 6);
+  $("left").textContent = Math.ceil(left) + " seconds left";
+}
+$("code").onclick = async () => { try { await navigator.clipboard.writeText($("code").textContent.replace(" ", "")); $("left").textContent = "Copied"; } catch (e) {} };
+
+function openApp() {
+  show("sApp");
+  drawPeople();
+  tick(); clearInterval(timer); timer = setInterval(tick, 500);
+}
+
+// ---------------------------------------------------------------- people
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+function drawPeople() {
+  const p = vault.people;
+  if (!p.length) { $("people").innerHTML = '<div class="small">Nobody yet. Add the friends you\'ve sent Sethuraman Studios to.</div>'; return; }
+  $("people").innerHTML = p.map((x, i) => `<div class="person"><div class="av">${esc(x.name.trim()[0] || "?").toUpperCase()}</div>
+    <div class="who"><b>${esc(x.name)}</b><span>${esc(x.uses)} &middot; added ${new Date(x.added).toLocaleDateString("en-GB")}${x.note ? " &middot; " + esc(x.note) : ""}</span></div>
+    <button class="ghost" data-rm="${i}">Remove</button></div>`).join("");
+  for (const b of $("people").querySelectorAll("[data-rm]")) b.onclick = () => {
+    const i = +b.dataset.rm, who = vault.people[i];
+    ask("Remove " + who.name + "?", "They'll come off your list. (This doesn't lock them out of Sethuraman Studios yet.)", "Remove", async () => {
+      vault.people.splice(i, 1); await saveVault(); drawPeople();
+    });
+  };
+}
+$("bAdd").onclick = () => { $("pName").value = ""; $("pNote").value = ""; $("eAdd").textContent = ""; modal("mAdd", true); $("pName").focus(); };
+$("bAddCancel").onclick = () => modal("mAdd", false);
+$("bAddOk").onclick = async () => {
+  const name = $("pName").value.trim();
+  if (!name) { $("eAdd").textContent = "Type their name."; return; }
+  vault.people.push({ name, uses: $("pUses").value, note: $("pNote").value.trim(), added: Date.now() });
+  try { await saveVault(); } catch (e) { vault.people.pop(); $("eAdd").textContent = niceErr(e); return; }
+  modal("mAdd", false); drawPeople();
+};
+
+let askDo = null;
+function ask(t, body, yes, fn) { $("askT").textContent = t; $("askB").textContent = body; $("askYes").textContent = yes; askDo = fn; modal("mAsk", true); }
+$("askNo").onclick = () => modal("mAsk", false);
+$("askYes").onclick = async () => { modal("mAsk", false); if (askDo) await askDo(); };
+
+// ---------------------------------------------------------------- setup key
+const grouped = (s) => s.match(/.{1,4}/g).join(" ");
+$("bShowKey").onclick = () => { $("keyText").textContent = grouped(vault.secret); $("keyBox").classList.remove("hidden"); };
+$("bHideKey").onclick = () => { $("keyText").textContent = ""; $("keyBox").classList.add("hidden"); };
+$("bCopyKey").onclick = async () => { try { await navigator.clipboard.writeText(vault.secret); $("devMsg").textContent = "Setup key copied."; } catch (e) {} };
+$("bThisDevice").onclick = () => {
+  // the mobile studio lives on this same website, so it can be set up directly
+  if (LS.set("ss_totp", vault.secret)) $("devMsg").textContent = "Done - the mobile studio on this device is set up. You'll still need your password and a code to get in.";
+};
+$("bNewKey").onclick = () => ask("Make a new setup key?", "Your old codes stop working. You'll have to set up the laptop and every iPad/phone again with the new key.", "Make new key", async () => {
+  vault.secret = b32encode(rnd(20)); await saveVault();
+  if (LS.get("ss_totp")) LS.set("ss_totp", vault.secret);
+  $("keyText").textContent = grouped(vault.secret); $("keyBox").classList.remove("hidden");
+  $("devMsg").textContent = "New key made. Set up the laptop again with it.";
+  tick();
+});
+
+// ---------------------------------------------------------------- start
+show(LS.get("ssc_meta") ? "sLock" : "sSetup");
+</script>
+</body>
+</html>
