@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SS Control">
 <meta name="theme-color" content="#07090f">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <title>Sethuraman Studios Control</title>
 <style>
@@ -61,28 +61,28 @@
 
 <!-- first time: set up Face ID -->
 <div id="sSetup" class="screen center hidden">
-  <img class="logo" src="../icon.png" alt="">
+  <img class="logo" src="icon.png" alt="">
   <h1>SETHURAMAN<br>STUDIOS</h1>
   <div class="tag">CONTROL APP</div>
-  <div class="sub">This app makes the codes that let you into Sethuraman Studios, and keeps your list of people. It's locked with Face ID.</div>
+  <div class="sub">This app makes the codes that let you into Sethuraman Studios, and keeps your list of people. It's locked with Face ID or Touch ID.</div>
   <div class="sub small">On iPhone or iPad: first tap Share &rarr; <b>Add to Home Screen</b>, then open it from there and set up.</div>
-  <button class="big" id="bSetup">&#128100; Set up Face ID</button>
+  <button class="big" id="bSetup">&#128100; Set up Face ID / Touch ID</button>
   <div id="eSetup" class="err"></div>
 </div>
 
 <!-- locked -->
 <div id="sLock" class="screen center hidden">
-  <img class="logo" src="../icon.png" alt="">
+  <img class="logo" src="icon.png" alt="">
   <h1>SETHURAMAN<br>STUDIOS</h1>
   <div class="tag">CONTROL APP</div>
-  <button class="big" id="bUnlock">&#128100; Unlock with Face ID</button>
+  <button class="big" id="bUnlock">&#128100; Unlock with Face ID / Touch ID</button>
   <div id="eLock" class="err"></div>
 </div>
 
 <!-- the app -->
 <div id="sApp" class="screen hidden">
   <header>
-    <img src="../icon.png" alt="">
+    <img src="icon.png" alt="">
     <div class="t"><b>SETHURAMAN STUDIOS</b><span>CONTROL APP</span></div>
     <button class="ghost" id="bLock">&#128274; Lock</button>
   </header>
@@ -221,19 +221,19 @@ async function faceId(credId) {
     challenge: rnd(32), timeout: 60000, userVerification: "required", rpId: location.hostname,
     allowCredentials: [{ type: "public-key", id: unb64(credId) }],
     extensions: { prf: { eval: { first: PRF_SALT } } } } });
-  if (!a || !uvFlag(a.response.authenticatorData)) throw new Error("Face ID didn't confirm it was you.");
+  if (!a || !uvFlag(a.response.authenticatorData)) throw new Error("Face ID / Touch ID didn't confirm it was you.");
   const r = a.getClientExtensionResults && a.getClientExtensionResults();
   return r && r.prf && r.prf.results && r.prf.results.first ? new Uint8Array(r.prf.results.first) : null;
 }
 function niceErr(e) {
-  if (e && e.name === "NotAllowedError") return "Face ID was cancelled or didn't match. Try again.";
-  if (e && e.name === "NotSupportedError") return "This browser can't use Face ID here. On iPhone/iPad open it in Safari (Add to Home Screen).";
+  if (e && e.name === "NotAllowedError") return "Face ID / Touch ID was cancelled or didn't match. Try again.";
+  if (e && e.name === "NotSupportedError") return "This browser can't use Face ID / Touch ID here. On iPhone/iPad open it in Safari (Add to Home Screen).";
   return (e && e.message) || String(e);
 }
 
 $("bSetup").onclick = async () => {
   $("eSetup").textContent = "";
-  if (!window.PublicKeyCredential) { $("eSetup").textContent = "This browser can't use Face ID. On iPhone/iPad use Safari."; return; }
+  if (!window.PublicKeyCredential) { $("eSetup").textContent = "This browser can't use Face ID / Touch ID. On iPhone/iPad use Safari."; return; }
   $("bSetup").disabled = true;
   try {
     const c = await navigator.credentials.create({ publicKey: {
@@ -245,7 +245,7 @@ $("bSetup").onclick = async () => {
       extensions: { prf: { eval: { first: PRF_SALT } } } } });
     if (!LS.set("ssc_meta", JSON.stringify({ v: 1, credId: b64(c.rawId) }))) throw new Error("This device won't let the app save. In Safari, turn off Private Browsing.");
     show("sLock");
-    $("eLock").innerHTML = '<span class="ok">Face ID is set up. Tap Unlock to finish.</span>';
+    $("eLock").innerHTML = '<span class="ok">Face ID / Touch ID is set up. Tap Unlock to finish.</span>';
   } catch (e) { $("eSetup").textContent = niceErr(e); LS.del("ssc_meta"); }
   $("bSetup").disabled = false;
 };
@@ -269,7 +269,7 @@ async function unlock() {
       return;
     }
     if (meta.mode === "faceid-key") {
-      if (!prf) throw new Error("Face ID didn't give the key back. Try again.");
+      if (!prf) throw new Error("Face ID / Touch ID didn't give the key back. Try again.");
       vkey = await aesKeyFromPrf(prf);
     } else vkey = await deviceKey();
     await openVault(meta);
