@@ -25,6 +25,9 @@ cp icon.png st/MyMobileGame/icon.png
 # checked against Godot's published fingerprints
 mkdir -p fk _site/friend
 unzip -q friend_kit.zip -d fk
+# the friend edition has its own password (only its salted fingerprint is stored)
+sed -i 's/bb32ababf79d01c701a168117ed98e4d/7a7803f66da83715bf92da7f15847b34/; s/0646b43f79aa407ef39966158ed4bc9505e009b8c175ba3970f87b2599258274/363cd1f155cfeefec7e4d1b87bf9e87bdd1415140ca50b8a129683b8913d1286/' "fk/Sethuraman Studios/Launcher/launcher.gd"
+grep -q 363cd1f155cfeefec7e4d1b87bf9e87bdd1415140ca50b8a129683b8913d1286 "fk/Sethuraman Studios/Launcher/launcher.gd"
 REL=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
 curl -fsSL -o Godot_v4.7.2-stable_win64.exe.zip $REL/Godot_v4.7.2-stable_win64.exe.zip
 curl -fsSL -o SHA512-SUMS.txt $REL/SHA512-SUMS.txt
