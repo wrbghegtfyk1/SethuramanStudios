@@ -45,5 +45,7 @@ for k in ('AAA', 'Mobile'): s.save('fk/Sethuraman Studios/Templates/%s/splash.pn
 unzip -q -o Godot_v4.7.2-stable_win64.exe.zip -d "fk/Sethuraman Studios/Godot"
 (cd fk && zip -qr -9 ../_site/friend/Sethuraman-Studios-friend.zip "Sethuraman Studios")
 cp friend__index.html _site/friend/index.html
+# the friend mobile edition (phones and iPads): friend/mobile/
+python3 make_friend_mobile.py
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
