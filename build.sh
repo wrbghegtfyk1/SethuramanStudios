@@ -21,5 +21,26 @@ python3 patch_studio.py ed/godot.editor.html _site/studio/index.html ed/service.
 for f in starter__*; do cp "$f" "st/MyMobileGame/${f#starter__}"; done
 cp icon.png st/MyMobileGame/icon.png
 (cd st && zip -qr ../_site/templates/mobile_starter.zip MyMobileGame)
+# the friend edition for Windows: the sign-in screen and templates (friend_kit.zip) plus the official Godot 4.7.2 editor,
+# checked against Godot's published fingerprints
+mkdir -p fk _site/friend
+unzip -q friend_kit.zip -d fk
+REL=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+curl -fsSL -o Godot_v4.7.2-stable_win64.exe.zip $REL/Godot_v4.7.2-stable_win64.exe.zip
+curl -fsSL -o SHA512-SUMS.txt $REL/SHA512-SUMS.txt
+grep " Godot_v4.7.2-stable_win64.exe.zip$" SHA512-SUMS.txt | sha512sum -c -
+mkdir -p "fk/Sethuraman Studios/Godot" "fk/Sethuraman Studios/Projects"
+# its pictures: the blue star icon (made above), the Windows icon and the start-up splash
+for d in Launcher Templates/AAA Templates/Mobile; do cp icon.png "fk/Sethuraman Studios/$d/icon.png"; done
+python3 -c "
+from PIL import Image
+im = Image.open('icon.png').convert('RGBA')
+im.save('fk/Sethuraman Studios/Launcher/sethuraman.ico', sizes=[(256,256),(64,64),(48,48),(32,32),(16,16)])
+s = Image.new('RGBA', (640, 360), (0, 0, 0, 255)); i = im.resize((200, 200)); s.paste(i, (220, 80), i)
+for k in ('AAA', 'Mobile'): s.save('fk/Sethuraman Studios/Templates/%s/splash.png' % k)
+"
+unzip -q -o Godot_v4.7.2-stable_win64.exe.zip -d "fk/Sethuraman Studios/Godot"
+(cd fk && zip -qr -9 ../_site/friend/Sethuraman-Studios-friend.zip "Sethuraman Studios")
+cp friend__index.html _site/friend/index.html
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
