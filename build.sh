@@ -52,5 +52,7 @@ unzip -q -o Godot_v4.7.2-stable_win64.exe.zip -d "fk/Sethuraman Studios/Godot"
 cp friend__index.html _site/friend/index.html
 # the friend mobile edition (phones and iPads): friend/mobile/
 python3 make_friend_mobile.py
+# friendly "not found" page that also fixes addresses typed with capitals
+cp notfound__404.html _site/404.html
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
