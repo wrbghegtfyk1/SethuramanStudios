@@ -1,0 +1,14 @@
+{
+  "name": "Sethuraman Studios Hub",
+  "short_name": "SS Hub",
+  "description": "All the Sethuraman Studios apps in one place. Password + Touch ID / Face ID.",
+  "start_url": "./index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

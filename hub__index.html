@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SS Hub">
+<meta name="theme-color" content="#07090f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Sethuraman Studios Hub</title>
+<style>
+  :root { --bg:#07090f; --panel:#121826; --line:#243048; --text:#e6ebf3; --dim:#8b97aa; --blue:#4a96ff; --pale:#8cc3ff; --red:#ff7d7d; --green:#6fe0a0; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; min-height:100%; background:radial-gradient(1100px 600px at 50% -10%, #142344 0%, var(--bg) 62%); color:var(--text);
+    font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .screen { min-height:100vh; padding:calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom)); }
+  .center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; }
+  .logo { width:110px; height:110px; border-radius:26px; filter:drop-shadow(0 0 26px rgba(74,150,255,.35)); }
+  h1 { margin:0; font-size:30px; letter-spacing:3px; font-weight:800; }
+  .tag { color:var(--pale); letter-spacing:5px; font-size:13px; margin-top:-8px; }
+  .sub { color:var(--dim); max-width:460px; }
+  button { font:inherit; border:0; border-radius:14px; padding:13px 22px; background:#24477a; color:#fff; cursor:pointer; }
+  button:active { transform:scale(.97); } button:disabled { opacity:.45; }
+  .big { font-size:19px; padding:16px 28px; }
+  .ghost { background:transparent; border:1px solid var(--line); color:var(--dim); padding:9px 14px; }
+  .err { color:var(--red); min-height:1.4em; max-width:460px; }
+  .ok { color:var(--green); }
+  input { width:min(320px, 100%); padding:13px 14px; font-size:18px; text-align:center; background:#0d121d; color:var(--text); border:1px solid var(--line); border-radius:12px; outline:none; }
+  input:focus { border-color:var(--blue); }
+  header { display:flex; align-items:center; gap:12px; max-width:860px; margin:0 auto 18px; }
+  header img { width:44px; height:44px; border-radius:11px; } header .t { flex:1; } header b { display:block; font-size:17px; letter-spacing:1.5px; }
+  header span { color:var(--pale); font-size:11px; letter-spacing:3px; }
+  .section { max-width:860px; margin:0 auto 8px; color:var(--dim); font-size:12px; letter-spacing:3px; padding:6px 4px; }
+  .grid { max-width:860px; margin:0 auto 18px; display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; }
+  .tile { display:flex; flex-direction:column; gap:6px; text-decoration:none; color:var(--text); background:var(--panel); border:1px solid var(--line);
+          border-radius:20px; padding:18px; min-height:128px; transition:transform .1s, border-color .2s; }
+  .tile:active { transform:scale(.97); } .tile:hover { border-color:var(--blue); }
+  .tile .ic { width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .tile b { font-size:17px; } .tile span { color:var(--dim); font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+  .chip { font-size:12px; padding:6px 10px; border-radius:10px; background:#1b2538; color:var(--pale); border:0; }
+  .note { max-width:860px; margin:0 auto; color:var(--dim); font-size:13px; text-align:center; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- step 1: password -->
+<div id="sPass" class="screen center">
+  <img class="logo" src="icon.png" alt="">
+  <h1>SETHURAMAN<br>STUDIOS</h1>
+  <div class="tag">HUB</div>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="big" id="bPw">Next</button>
+  <div id="ePw" class="err"></div>
+</div>
+
+<!-- step 2: Touch ID / Face ID -->
+<div id="sBio" class="screen center hidden">
+  <img class="logo" src="icon.png" alt="">
+  <h1>SETHURAMAN<br>STUDIOS</h1>
+  <div class="tag">HUB</div>
+  <div class="sub" id="bioMsg"></div>
+  <button class="big" id="bBio"></button>
+  <button class="ghost" id="bBack">Back</button>
+  <div id="eBio" class="err"></div>
+</div>
+
+<!-- the hub -->
+<div id="sHub" class="screen hidden">
+  <header>
+    <img src="icon.png" alt="">
+    <div class="t"><b>SETHURAMAN STUDIOS</b><span>HUB</span></div>
+    <button class="ghost" id="bLock">&#128274; Lock</button>
+  </header>
+
+  <div class="section">MY APPS</div>
+  <div class="grid">
+    <a class="tile" href="../">
+      <div class="ic" style="background:#1d3a6b">&#11088;</div>
+      <b>Mobile Studio</b><span>Make games on iPad. Password + Control App code.</span>
+    </a>
+    <a class="tile" href="../control/">
+      <div class="ic" style="background:#164a30">&#129302;</div>
+      <b>Control App</b><span>Your sign-in codes and people list. Face ID / Touch ID.</span>
+    </a>
+    <a class="tile" href="../apply/">
+      <div class="ic" style="background:#4a3a12">&#128221;</div>
+      <b>Application Form</b><span>"Why should you join Sethuraman Studios?"</span>
+      <div class="row"><button class="chip" data-copy="apply/">Copy link</button></div>
+    </a>
+  </div>
+
+  <div class="section">FOR FRIENDS</div>
+  <div class="grid">
+    <a class="tile" href="../friend/">
+      <div class="ic" style="background:#3b2266">&#128187;</div>
+      <b>Friend Edition &middot; Windows</b><span>Download page for a friend's computer.</span>
+      <div class="row"><button class="chip" data-copy="friend/">Copy link</button></div>
+    </a>
+    <a class="tile" href="../friend/mobile/">
+      <div class="ic" style="background:#3b2266">&#128241;</div>
+      <b>Friend Edition &middot; Mobile</b><span>For a friend's phone or iPad.</span>
+      <div class="row"><button class="chip" data-copy="friend/mobile/">Copy link</button></div>
+    </a>
+  </div>
+
+  <div class="section">BEHIND THE SCENES</div>
+  <div class="grid">
+    <a class="tile" href="https://github.com/wrbghegtfyk1/SethuramanStudios" target="_blank" rel="noopener">
+      <div class="ic" style="background:#2a2f3a">&#128193;</div>
+      <b>Website files</b><span>Where all these apps live (GitHub).</span>
+    </a>
+    <a class="tile" href="https://github.com/wrbghegtfyk1/SethuramanStudios/actions" target="_blank" rel="noopener">
+      <div class="ic" style="background:#2a2f3a">&#9881;&#65039;</div>
+      <b>Website builds</b><span>Check an update has gone live.</span>
+    </a>
+  </div>
+  <div class="note" id="note">The laptop apps (Sethuraman Studios engine and JCool) open from the laptop's desktop.</div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+// Same password as Sethuraman Studios - only a salted fingerprint is stored here.
+const PASS_SALT = "bb32ababf79d01c701a168117ed98e4d";
+const PASS_HASH = "0646b43f79aa407ef39966158ed4bc9505e009b8c175ba3970f87b2599258274";
+const STAY_MINUTES = 15;           // stays open this long after unlocking, so going into an app and back is quick
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+             set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const SS = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+             set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+
+function show(id) { for (const s of ["sPass", "sBio", "sHub"]) $(s).classList.toggle("hidden", s !== id); }
+
+// ---- step 1: password
+let tries = 0, lockedUntil = 0, passed = false;
+async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", enc.encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function checkPw() {
+  $("ePw").textContent = "";
+  if (Date.now() < lockedUntil) { $("ePw").textContent = "Too many tries. Wait a minute."; return; }
+  const ok = (await sha256(PASS_SALT + $("pw").value)) === PASS_HASH;
+  $("pw").value = "";
+  if (!ok) { if (++tries >= 5) { tries = 0; lockedUntil = Date.now() + 60000; } $("ePw").textContent = "Wrong password."; return; }
+  tries = 0; passed = true;
+  showBio();
+}
+$("bPw").onclick = checkPw;
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") checkPw(); });
+
+// ---- step 2: Touch ID / Face ID (a passkey that needs your finger or face every time)
+function showBio() {
+  const setUp = !!LS.get("hub_cred");
+  $("eBio").textContent = "";
+  $("bioMsg").textContent = setUp ? "Now confirm it's you." : "First time on this device: set up Touch ID or Face ID for the hub.";
+  $("bBio").innerHTML = setUp ? "&#128070; Unlock with Touch ID / Face ID" : "&#128070; Set up Touch ID / Face ID";
+  show("sBio");
+}
+function uvFlag(authData) { return (new Uint8Array(authData)[32] & 4) !== 0; }   // set only when Touch ID / Face ID really checked you
+function niceErr(e) {
+  if (e && e.name === "NotAllowedError") return "Touch ID / Face ID was cancelled or didn't match. Try again.";
+  if (e && (e.name === "NotSupportedError" || e.name === "SecurityError")) return "Touch ID / Face ID isn't available here. Open the hub in Safari (or from its home-screen icon).";
+  return (e && e.message) || String(e);
+}
+$("bBio").onclick = async () => {
+  if (!passed) { show("sPass"); return; }
+  $("eBio").textContent = "";
+  if (!window.PublicKeyCredential) { $("eBio").textContent = "This browser can't use Touch ID / Face ID. Use Safari."; return; }
+  $("bBio").disabled = true;
+  try {
+    const cred = LS.get("hub_cred");
+    if (!cred) {
+      const c = await navigator.credentials.create({ publicKey: {
+        rp: { name: "Sethuraman Studios Hub", id: location.hostname },
+        user: { id: rnd(16), name: "Sethuraman Studios Hub", displayName: "Sethuraman Studios Hub" },
+        challenge: rnd(32), timeout: 60000,
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" } } });
+      const ad = c.response.getAuthenticatorData ? c.response.getAuthenticatorData() : null;
+      if (ad && !uvFlag(ad)) throw new Error("Touch ID / Face ID didn't confirm it was you.");
+      if (!LS.set("hub_cred", b64(c.rawId))) throw new Error("This device won't let the hub save. In Safari, turn off Private Browsing.");
+    } else {
+      const a = await navigator.credentials.get({ publicKey: {
+        challenge: rnd(32), timeout: 60000, userVerification: "required", rpId: location.hostname,
+        allowCredentials: [{ type: "public-key", id: unb64(cred) }] } });
+      if (!a || !uvFlag(a.response.authenticatorData)) throw new Error("Touch ID / Face ID didn't confirm it was you.");
+    }
+    passed = false;
+    SS.set("hub_until", String(Date.now() + STAY_MINUTES * 60000));
+    show("sHub");
+  } catch (e) { $("eBio").textContent = niceErr(e); }
+  $("bBio").disabled = false;
+};
+$("bBack").onclick = () => { passed = false; show("sPass"); $("pw").focus(); };
+
+// ---- the hub
+$("bLock").onclick = () => { SS.set("hub_until", "0"); show("sPass"); };
+for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async (e) => {
+  e.preventDefault(); e.stopPropagation();
+  const url = new URL("../" + b.dataset.copy, location.href).href;
+  try { await navigator.clipboard.writeText(url); b.textContent = "Copied!"; } catch (err) { b.textContent = url; }
+  setTimeout(() => { b.textContent = "Copy link"; }, 2500);
+};
+
+// start: still unlocked from a moment ago? (e.g. coming back from one of the apps)
+show(Number(SS.get("hub_until") || 0) > Date.now() ? "sHub" : "sPass");
+</script>
+</body>
+</html>
