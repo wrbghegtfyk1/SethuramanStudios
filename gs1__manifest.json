@@ -1,0 +1,1 @@
+{"name":"GS1","short_name":"GS1","description":"The GS1 console by Sethuraman Studios.","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#14060b","theme_color":"#14060b","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}

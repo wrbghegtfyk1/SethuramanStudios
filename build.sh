@@ -59,5 +59,8 @@ cp friend__index.html _site/friend/index.html
 python3 make_friend_mobile.py
 # friendly "not found" page that also fixes addresses typed with capitals
 cp notfound__404.html _site/404.html
+# the GS1 console (gs1/)
+mkdir -p _site/gs1
+for f in index.html manifest.json icon.png; do cp gs1__$f _site/gs1/$f; done
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
