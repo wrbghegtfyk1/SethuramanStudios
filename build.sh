@@ -62,5 +62,15 @@ cp notfound__404.html _site/404.html
 # the GS1 console (gs1/)
 mkdir -p _site/gs1
 for f in index.html manifest.json icon.png; do cp gs1__$f _site/gs1/$f; done
+# iPads sometimes add a number to the name (gs1__index 3.html), so use whichever copy has the newest version inside
+python3 - <<'PY'
+import glob, re, shutil
+def ver(f):
+    m = re.search(r'name="gs1-version" content="(\d+)"', open(f, encoding="utf-8", errors="ignore").read(5000))
+    return (int(m.group(1)) if m else 0, f == "gs1__index.html")
+best = max(glob.glob("gs1__index*.html"), key=ver)
+print("GS1 uses", best, ver(best)[0])
+shutil.copy(best, "_site/gs1/index.html")
+PY
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
