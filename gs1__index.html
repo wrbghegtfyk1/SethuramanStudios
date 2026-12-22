@@ -54,7 +54,7 @@ button.go{background:var(--red);border-color:var(--red)}
 <div id="icon" class="s"><div class="mid"><h1>Choose your icon</h1><div id="icons"></div><button class="go" id="igo">Continue</button></div><div class="hint" data-h="ok back"></div></div>
 
 <style>
-#dash{gap:22px}.top{display:flex;align-items:center;gap:14px}.top .face{width:54px;flex:none}.top b{font-size:24px;flex:1;overflow-wrap:anywhere}
+#dash{gap:18px}#mine:empty{display:none}#mine button{min-height:60px;font-size:20px;border:0;padding:10px 28px}.top{display:flex;align-items:center;gap:14px}.top .face{width:54px;flex:none}.top b{font-size:24px;flex:1;overflow-wrap:anywhere}
 #disc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:center;background:rgba(0,0,0,.32);border-radius:26px;padding:22px}
 #art{justify-self:center;width:min(100%,250px);position:relative}#art svg{width:100%;display:block}#art.in .spin{animation:sp 5s linear infinite;transform-origin:100px 100px}@keyframes sp{to{transform:rotate(360deg)}}
 #dr{display:flex;flex-direction:column;gap:14px}
@@ -65,6 +65,7 @@ button.go{background:var(--red);border-color:var(--red)}
 <div id="dash" class="s">
   <div class="top"><span id="df"></span><b id="dn"></b><span id="pad" class="dim"></span><span id="clk"></span></div>
   <section id="disc" aria-label="Disc drive"><div id="art"></div><div id="dr"><h1 id="dh"></h1><p id="dp" class="dim"></p><div id="ditems"></div><div class="row" id="dbtn"></div></div></section>
+  <div id="mine" class="row" aria-label="My apps"></div>
   <div id="tiles">
     <button class="st" data-go="store"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M5 13h30l-3 22H8zM13 17v-6a7 7 0 0114 0v6"/></svg>GS1 Store</button>
     <button data-soon="Your digital games will show up here once the store has some."><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="11" width="32" height="19" rx="9.5"/><path d="M13 16v9M8.500 20.500h9"/><circle cx="27" cy="20.500" r="2"/></svg>My games</button>
@@ -75,8 +76,8 @@ button.go{background:var(--red);border-color:var(--red)}
   <div class="hint" data-h="ok back"></div>
 </div>
 
-<style>#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}#shelf div{aspect-ratio:3/4;border:3px dashed var(--line);border-radius:18px;display:grid;place-items:center;color:var(--dim)}#store{gap:22px}#ban{background:var(--red);border-radius:26px;padding:clamp(20px,4vw,40px);display:flex;align-items:center;gap:24px}#ban svg{width:110px;height:110px;flex:none}</style>
-<div id="store" class="s"><div id="ban"><svg viewBox="0 0 100 100"><path fill="#fff" d="M50 3l12 33 35 1-28 22 10 34-29-20-29 20 10-34L3 37l35-1z"/><text x="50" y="63" text-anchor="middle" font-family="Chakra Petch,Arial" font-weight="700" font-size="21" fill="#e8213c">GS1</text></svg><div><h1>GS1 Store</h1><p>There are no games here yet. New digital games will fill these spaces.</p></div></div><div id="shelf"></div><div class="row"><button data-go="dash">Back to dashboard</button></div><div class="hint" data-h="ok back"></div></div>
+<style>#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}#shelf div{height:150px;border:3px dashed var(--line);border-radius:18px;display:grid;place-items:center;color:var(--dim)}#store{gap:16px}#apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}.app{background:rgba(0,0,0,.32);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.app>div{flex:1 1 150px}#ban{background:var(--red);border-radius:26px;padding:16px 26px;display:flex;align-items:center;gap:24px}#ban svg{width:84px;height:84px;flex:none}</style>
+<div id="store" class="s"><div id="ban"><svg viewBox="0 0 100 100"><path fill="#fff" d="M50 3l12 33 35 1-28 22 10 34-29-20-29 20 10-34L3 37l35-1z"/><text x="50" y="63" text-anchor="middle" font-family="Chakra Petch,Arial" font-weight="700" font-size="21" fill="#e8213c">GS1</text></svg><div><h1>GS1 Store</h1><p>Get apps for your dashboard. Digital games are coming soon.</p></div></div><h2>Apps</h2><div id="apps"></div><h2>Games</h2><div id="shelf"></div><div class="row"><button data-go="dash">Back to dashboard</button></div><div class="hint" data-h="ok back"></div></div>
 
 <style>#set{gap:20px}#set .col{display:grid;gap:14px;width:min(560px,100%)}#set .col button{text-align:left}#tst{background:rgba(0,0,0,.32);border-radius:18px;padding:18px}</style>
 <div id="set" class="s"><h1>Settings</h1><div class="col"><button id="snd"></button><button id="ren">Change my name</button><button id="reic">Change my icon</button><button id="rm" style="color:#ffb0b0">Delete this user</button><button data-go="dash">Back to dashboard</button></div><div id="tst"><h2>Controller</h2><p id="pinfo" class="dim"></p></div><div class="hint" data-h="ok back"></div></div>
@@ -134,7 +135,7 @@ let tt=0;function toast(m){$('toast').textContent=m;$('toast').classList.add('on
 function hints(){if(dev==='touch'){for(const h of document.querySelectorAll('.hint'))h.innerHTML=h.dataset.h.includes('back')&&h.parentNode.id!=='dash'?'<button data-back>Back</button>':'';return}const p=dev==='pad';for(const h of document.querySelectorAll('.hint'))h.innerHTML='<span><b>'+(p?'D-pad or stick':'Arrow keys')+'</b> Move</span><span><b>'+(p?'X':'Enter')+'</b> Select</span>'+(h.dataset.h.includes('back')?'<span><b>'+(p?'Circle':'Esc')+'</b> Back</span>':'')}
 function go(v,f){view=v;for(const i of SC)$(i).classList.toggle('on',i===v);
   if(v==='users'){cur=-1;drawUsers()}if(v==='name'){$('nh').textContent=edit===null?"What's your name?":'Change your name';shift=!draft.name;typed=false;drawName()}
-  if(v==='icon')drawIcons();if(v==='dash')drawDash();if(v==='set')drawSet();
+  if(v==='icon')drawIcons();if(v==='dash')drawDash();if(v==='set')drawSet();if(v==='store')drawStore();
   const l=list();(typeof f==='string'&&$(v).querySelector(f)||l[0])?.focus()}
 const list=()=>[...$(view).querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent);
 function boot(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}
@@ -159,7 +160,7 @@ $('igo').onclick=()=>{sOk();if(edit===null){D.users.push({name:draft.name,icon:d
 const DISC='<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5a5f"/><stop offset=".35" stop-color="#ffc93c"/><stop offset=".65" stop-color="#5fd0ff"/><stop offset="1" stop-color="#b06bff"/></linearGradient></defs><g class="spin"><circle cx="100" cy="100" r="92" fill="#e9ecf2"/><circle cx="100" cy="100" r="86" fill="url(#g)" opacity=".75"/><path fill="#fff" opacity=".6" d="M100 100L60 22a88 88 0 0134-10zM100 100l40 78a88 88 0 01-34 10z"/><circle cx="100" cy="100" r="34" fill="#f7f8fb"/><circle cx="100" cy="100" r="13" fill="#1c0a11"/></g></svg>';
 const SLOT='<svg viewBox="0 0 200 130" aria-hidden="true"><rect x="6" y="18" width="188" height="94" rx="20" fill="#4a1a28"/><path fill="#35111c" d="M6 78h188v14a20 20 0 01-20 20H26A20 20 0 016 92z"/><rect x="26" y="56" width="148" height="10" rx="5" fill="#0a0305"/><circle cx="168" cy="94" r="5" fill="#ff5a5f"/></svg>';
 function btn(t,f,c){const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;return b}
-function drawDash(){const u=D.users[cur];if(!u)return go('users');$('df').innerHTML=face(u.icon);$('dn').textContent=u.name;const a=$('art');a.className=disc?'in':'';a.innerHTML=disc?DISC:SLOT;
+function drawDash(){const u=D.users[cur];if(!u)return go('users');$('df').innerHTML=face(u.icon);$('mine').replaceChildren(...APPS.filter(a=>has(a.id)).map(a=>{const b=btn(a.n,()=>openApp(a));b.style.background=a.c;return b}));$('dn').textContent=u.name;const a=$('art');a.className=disc?'in':'';a.innerHTML=disc?DISC:SLOT;
   $('dh').textContent=disc?disc.name:'No disc in';
   const n=disc?disc.items.length:0;$('dp').textContent=!disc?'Connect your disc drive, put a disc in, then find it.':disc.film?"This is a film DVD. GS1 can see it, but Chromebooks can't normally play these.":n?(disc.pretend?'Pretend disc. ':'')+n+(n===1?' thing':' things')+' on this disc':'No games or movies found on this disc.';
   $('ditems').replaceChildren(...(disc?disc.items:[]).map((x,i)=>{const b=document.createElement('button');b.style.background=['linear-gradient(160deg,#1f6fe0,#0d2b66)','linear-gradient(160deg,#f0842a,#7a1f12)','linear-gradient(160deg,#1fa06a,#0c3b3a)','linear-gradient(160deg,#a044d6,#3a1464)'][i%4];b.append(x.n);const s=document.createElement('small');s.textContent=x.t;b.append(s);b.onclick=()=>{sOk();toast(x.t==='Movie'?'Playing movies comes later.':"Games don't play yet. We'll add that later.")};return b}));$('ditems').style.display=n?'':'none';
@@ -177,6 +178,13 @@ const clock=()=>$('clk').textContent=new Date().toLocaleTimeString('en-GB',{hour
 
 // ---- store and settings
 $('shelf').innerHTML='<div>Coming soon</div>'.repeat(5);
+// ---- apps: shortcuts to the real websites; people sign in there with their own account
+const APPS=[{id:'netflix',n:'Netflix',u:'https://www.netflix.com/',c:'#8f0d14'},{id:'disney',n:'Disney+',u:'https://www.disneyplus.com/',c:'#123a8c'}];
+const has=id=>(D.users[cur].apps||[]).includes(id);
+function openApp(a){sOk();toast('Opening '+a.n+'. Use the keyboard and mouse there.');setTimeout(()=>{if(window.top===window)location.href=a.u;else{const l=document.createElement('a');l.href=a.u;l.target='_blank';l.rel='noopener';l.click()}},window.top===window?900:0)}
+function drawStore(){if(!D.users[cur])return;$('apps').replaceChildren(...APPS.map(a=>{const d=document.createElement('div');d.className='app';d.innerHTML='<div><h2></h2><p class="dim">Needs your own account</p></div>';d.querySelector('h2').textContent=a.n;
+  const set=on=>{const u=D.users[cur];u.apps=(u.apps||[]).filter(x=>x!==a.id);if(on)u.apps.push(a.id);save();drawStore();$('apps').querySelector('[data-a='+a.id+']').focus();toast(on?a.n+' is on your dashboard':a.n+' removed')};
+  const b=has(a.id)?btn('Open',()=>openApp(a),'go'):btn('Get',()=>{sOk();set(true)},'go');b.dataset.a=a.id;d.append(b);if(has(a.id))d.append(btn('Remove',()=>{sBack();set(false)}));return d}))}
 function drawSet(){$('snd').textContent='Sounds: '+(D.sound?'on':'off')}
 $('snd').onclick=()=>{D.sound=!D.sound;save();drawSet();sOk()};
 $('ren').onclick=()=>{edit=cur;draft={...D.users[cur]};sOk();go('name')};$('reic').onclick=()=>{edit=cur;draft={...D.users[cur]};sOk();go('icon','[aria-pressed=true]')};
@@ -187,6 +195,8 @@ $('pw').onclick=boot;$('boot').onclick=()=>{clearTimeout(bt);go('users')};
 // ---- moving around: keyboard, controller, touch
 function move(x,y){const l=list();if(!l.length)return;const a=document.activeElement;if(!l.includes(a)){l[0].focus();return}
   const c=r=>[r.left+r.width/2,r.top+r.height/2],A=a.getBoundingClientRect(),[ax,ay]=c(A);let best=null,bs=1e9;
+  if(y){const c2=l.filter(b=>b!==a).map(b=>{const R=b.getBoundingClientRect();return{b,f:y*(R.top+R.height/2-ay),x:Math.max(0,R.left-A.right,A.left-R.right)*3+Math.abs(R.left+R.width/2-ax)}}).filter(o=>o.f>A.height*.4);
+    const near=Math.min(...c2.map(o=>o.f));for(const o of c2)if(o.f<near+26&&o.x<bs){bs=o.x;best=o.b}}else
   for(const b of l){if(b===a)continue;const B=b.getBoundingClientRect(),[bx,by]=c(B);
     const fwd=x?x*(bx-ax):y*(by-ay);if(fwd<4)continue;const over=x?B.bottom>A.top+4&&B.top<A.bottom-4:B.right>A.left+4&&B.left<A.right-4;
     if(x&&!over)continue;const side=x?Math.abs(by-ay):Math.abs(bx-ax),sc=fwd+side*(over?.6:2);if(sc<bs){bs=sc;best=b}}
