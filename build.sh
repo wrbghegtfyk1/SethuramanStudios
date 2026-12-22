@@ -78,6 +78,14 @@ for g in ("gs1", "gs2"):
         a, e = n.split(".")
         c = sorted(glob.glob("%s__%s*.%s" % (g, a, e)), key=len)
         if c: shutil.copy(c[0], "_site/%s/%s" % (g, n))
+# GS2 Create, the game maker, sits inside gs2/
+def cver(f):
+    m = re.search(r'name="create-version" content="(\d+)"', open(f, encoding="utf-8", errors="ignore").read(5000))
+    return (int(m.group(1)) if m else 0, f == "gs2__create.html")
+made = glob.glob("gs2__create*.html")
+if made and os.path.isdir("_site/gs2"):
+    shutil.copy(max(made, key=cver), "_site/gs2/create.html")
+    print("gs2 create uses", max(made, key=cver))
 PY
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
