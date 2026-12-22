@@ -1,0 +1,1 @@
+{"name":"GS2","short_name":"GS2","description":"The GS2 console by Sethuraman Studios.","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#04262e","theme_color":"#04262e","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}

@@ -59,18 +59,25 @@ cp friend__index.html _site/friend/index.html
 python3 make_friend_mobile.py
 # friendly "not found" page that also fixes addresses typed with capitals
 cp notfound__404.html _site/404.html
-# the GS1 console (gs1/)
-mkdir -p _site/gs1
-for f in index.html manifest.json icon.png; do cp gs1__$f _site/gs1/$f; done
-# iPads sometimes add a number to the name (gs1__index 3.html), so use whichever copy has the newest version inside
+# the GS1 and GS2 consoles (gs1/ and gs2/)
+# iPads sometimes add a number to a name (gs1__index 3.html), so use whichever copy has the newest version inside
 python3 - <<'PY'
-import glob, re, shutil
-def ver(f):
-    m = re.search(r'name="gs1-version" content="(\d+)"', open(f, encoding="utf-8", errors="ignore").read(5000))
-    return (int(m.group(1)) if m else 0, f == "gs1__index.html")
-best = max(glob.glob("gs1__index*.html"), key=ver)
-print("GS1 uses", best, ver(best)[0])
-shutil.copy(best, "_site/gs1/index.html")
+import glob, os, re, shutil
+for g in ("gs1", "gs2"):
+    def ver(f):
+        m = re.search(r'name="%s-version" content="(\d+)"' % g, open(f, encoding="utf-8", errors="ignore").read(5000))
+        return (int(m.group(1)) if m else 0, f == g + "__index.html")
+    pages = glob.glob(g + "__index*.html")
+    if not pages:
+        print(g, "is not uploaded yet"); continue
+    os.makedirs("_site/" + g, exist_ok=True)
+    best = max(pages, key=ver)
+    print(g, "uses", best, ver(best)[0])
+    shutil.copy(best, "_site/%s/index.html" % g)
+    for n in ("manifest.json", "icon.png"):
+        a, e = n.split(".")
+        c = sorted(glob.glob("%s__%s*.%s" % (g, a, e)), key=len)
+        if c: shutil.copy(c[0], "_site/%s/%s" % (g, n))
 PY
 touch _site/.nojekyll
 ls -la _site _site/studio _site/templates
