@@ -1,0 +1,1 @@
+{"name":"JMaps","short_name":"JMaps","description":"A map with search, directions and a bike ride tracker, by Sethuraman Studios.","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#ff5436","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
