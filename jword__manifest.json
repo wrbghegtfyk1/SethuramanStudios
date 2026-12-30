@@ -1,0 +1,1 @@
+{"name": "JWord", "short_name": "JWord", "description": "Write and save documents, by Sethuraman Studios.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#a3195b", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
