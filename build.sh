@@ -63,7 +63,7 @@ cp notfound__404.html _site/404.html
 # iPads sometimes add a number to a name (gs1__index 3.html), so use whichever copy has the newest version inside
 python3 - <<'PY'
 import glob, os, re, shutil
-for g in ("gs1", "gs2", "jmaps", "jword", "jslides"):
+for g in ("gs1", "gs2", "jmaps", "jword", "jslides", "jmainframe"):
     def ver(f):
         m = re.search(r'name="%s-version" content="(\d+)"' % g, open(f, encoding="utf-8", errors="ignore").read(5000))
         return (int(m.group(1)) if m else 0, f == g + "__index.html")
