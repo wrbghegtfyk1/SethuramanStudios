@@ -1,0 +1,1 @@
+{"name": "Da Monkey", "short_name": "Da Monkey", "description": "A desktop for your tablet, by Sethuraman Studios.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#123524", "theme_color": "#123524", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
