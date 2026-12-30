@@ -1,0 +1,1 @@
+{"name": "Pillow Fort Meeting App", "short_name": "Fort Meetings", "description": "Pillow Fort Meeting App, by Sethuraman Studios.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1f2a50", "theme_color": "#1f2a50", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
